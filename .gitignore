@@ -18,7 +18,9 @@ private/
 *.pfx
 
 # Database files and backups
+# Ignore SQL backups and data dumps
 *.sql
+!database.sql
 *.db
 *.sqlite
 *.sqlite3
