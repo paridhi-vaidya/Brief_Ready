@@ -8,7 +8,7 @@ Both members contributed towards building and integrating the functional product
 
 ## 2. Team Members and Responsibilities
 
-### Member 1: Paridhi Vaidya
+### Member 1: Pavitra Vaidya
 
 **Role: Frontend and Product Development**
 
@@ -22,7 +22,7 @@ Responsibilities:
 - Contributed to frontend-backend integration.
 - Prepared project documentation and presentation materials.
 
-### Member 2: Pavitra Vaidya
+### Member 2: Paridhi Vaidya
 
 **Role: Backend and Database Development**
 
