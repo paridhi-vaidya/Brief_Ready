@@ -1,0 +1,52 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+secrets/
+credentials/
+private/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Database files and backups
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+backups/
+database-backups/
+dumps/
+
+# Build and generated files
+dist/
+build/
+coverage/
+.cache/
+.vite/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.swp
