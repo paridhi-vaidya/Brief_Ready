@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -20,9 +21,10 @@ app.get("/api/health", async (req, res) => {
     await db.query("SELECT 1");
     res.json({
       status: "success",
-      message: "Backend and MySQL connected successfully."
+      message: "Backend and TiDB connected successfully."
     });
   } catch (error) {
+    console.error("Database connection error:", error);
     res.status(500).json({
       status: "error",
       message: "Database connection failed."
@@ -32,8 +34,4 @@ app.get("/api/health", async (req, res) => {
 
 app.use("/api/briefs", briefRoutes);
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`BriefReady backend running at http://localhost:${PORT}`);
-});
+export default app;
