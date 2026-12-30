@@ -1,60 +1,126 @@
-# BriefReady — User Testing and Feedback
+# BriefReady --- User Testing and Feedback
 
-## 1. Objective
+## 1. Purpose
 
-User testing is intended to evaluate BriefReady's usability, requirement classification, project planning workflow and saved brief management.
+This document records functional checks performed on the BriefReady MVP.
+Results are separated by environment. A test is marked **Verified** only
+where the result was actually observed. Items marked **Pending** must be
+run before claiming full end-to-end verification.
 
-The goal is to identify usability issues and improve the product based on actual user feedback.
+## 2. Test environment
 
-## 2. Testing Scenarios
+-   Product: BriefReady
+-   Frontend: https://brief-ready-frontend-4dq2.onrender.com
+-   Backend health endpoint:
+    https://briefready-backend-k50bpuzac-paridhi-atelier.vercel.app/api/health
+-   Frontend hosting: Render
+-   Backend hosting: Vercel
+-   Database: TiDB Cloud Starter
+-   Browsers used during development: Chrome / Microsoft Edge
+-   Development tools: VS Code and browser developer tools
 
-The following scenarios are designed for testing the current application.
+## 3. Functional test cases
 
-| Test ID | Test Scenario | Expected Result |
-|---|---|---|
-| UT-01 | Enter a vague project request | The system generates a structured brief. |
-| UT-02 | Enter a detailed project request | The system identifies relevant requirements. |
-| UT-03 | Check confirmed requirements | Matching evidence is displayed. |
-| UT-04 | Check unclear and missing information | Unresolved details are identified. |
-| UT-05 | Review client questions | Relevant clarification questions are displayed. |
-| UT-06 | Review project risks | Potential project risks are displayed. |
-| UT-07 | Generate project milestones | Five suggested project stages are displayed. |
-| UT-08 | Edit milestone information | Updated milestone details are displayed and retained. |
-| UT-09 | Save a project brief | The brief is stored in the database. |
-| UT-10 | Retrieve and delete a saved brief | The saved brief can be retrieved and deleted. |
+  -------------------------------------------------------------------------------------------------------
+  ID                Test scenario        Expected result     Recorded result / status
+  ----------------- -------------------- ------------------- --------------------------------------------
+  TC-01             Submit a realistic   The app displays a  Analysis output was displayed and the
+                    project request for  structured brief    classifications were reviewed during
+                    analysis             with requirement    development --- **Verified locally**
+                                         categories and      
+                                         supporting sections 
 
-## 3. Sample Testing Input
+  TC-02             Submit an empty      The app prevents    Empty-input validation was observed during
+                    request              analysis and        development --- **Verified locally**
+                                         displays validation 
+                                         feedback            
 
-"Build a modern website for my small coffee business quickly. It should look premium and work well on phones. Customers should be able to see our products and contact us. I also want an admin side so I can update things. We can discuss the exact details later."
+  TC-03             Edit generated brief The user can modify Editing was tested during development ---
+                    content              the generated brief **Verified locally**
 
-## 4. Feedback Collection
+  TC-04             Update               The displayed       Progress-bar behavior was tested during
+                    milestone/progress   progress            development --- **Verified locally**
+                    information          information updates 
+                                         after editing       
 
-Feedback should be collected from people who try the application.
+  TC-05             Save a brief and     The saved brief     Browser-local save/persistence was tested
+                    refresh the page     remains available   during development. Verify deployed database
+                                         after refresh       persistence separately --- **Partially
+                                                             verified**
 
-| Tester | Task Performed | Feedback | Improvement Made |
-|---|---|---|---|
-| Tester 1 | [To be completed] | [Actual feedback] | [Action taken] |
-| Tester 2 | [To be completed] | [Actual feedback] | [Action taken] |
-| Tester 3 | [To be completed] | [Actual feedback] | [Action taken] |
-| Tester 4 | [To be completed] | [Actual feedback] | [Action taken] |
-| Tester 5 | [To be completed] | [Actual feedback] | [Action taken] |
+  TC-06             Delete a saved brief The deleted brief   Local deletion persistence was tested during
+                    and refresh          remains deleted     development. Verify deployed API deletion
+                                                             separately --- **Partially verified**
 
-## 5. Testing Status
+  TC-07             Check backend health API responds        Success response was observed:
+                    endpoint             successfully and    `Backend and TiDB connected successfully.`
+                                         confirms database   --- **Verified on deployment**
+                                         connectivity        
 
-Testing scenarios listed in this document are planned validation cases. Their results must be recorded after executing them against the working application.
+  TC-08             Retrieve saved       API returns a list  The endpoint returned an empty array when no
+                    briefs from the API  of saved briefs     records existed --- **Verified on
+                                                             deployment**
 
-| Category | Status |
-|---|---|
-| Requirement analysis | Pending verification |
-| Client questions | Pending verification |
-| Project risks | Pending verification |
-| Milestone generation | Pending verification |
-| Milestone editing | Pending verification |
-| Database operations | Pending verification |
-| Responsive interface | Pending verification |
+  TC-09             Save a brief through POST request        Earlier deployment testing encountered a
+                    the deployed         succeeds and the    Vercel authentication redirect. A successful
+                    frontend             new brief is        post-fix save was not conclusively recorded
+                                         returned/stored     --- **Pending final retest**
 
-## 6. Conclusion
+  TC-10             Delete a brief       DELETE request      **Pending final retest**
+                    through the deployed succeeds and the    
+                    frontend             item remains absent 
+                                         after refresh       
 
-User testing will help evaluate BriefReady's effectiveness in converting vague project requests into structured project briefs.
+  TC-11             Copy the generated   The brief is copied Run and record before claiming completion
+                    brief                to the clipboard    --- **Pending**
 
-Collected feedback and test results will guide further improvements in usability, accuracy and project planning.
+  TC-12             Test a long or       The app separates   Run with a fresh test request and record
+                    ambiguous client     known details from  observations --- **Pending**
+                    request              uncertain/missing   
+                                         details without     
+                                         presenting          
+                                         assumptions as      
+                                         confirmed           
+  -------------------------------------------------------------------------------------------------------
+
+## 4. Sample test input
+
+Use this request for repeatable testing:
+
+> I want to build a modern online learning platform for college
+> students. It should include student registration and login, course
+> listings, video lectures, downloadable study materials, quizzes, and
+> progress tracking. Teachers should be able to upload courses and
+> manage study materials. There should also be an admin dashboard to
+> manage students and teachers. The website must work smoothly on mobile
+> phones and desktops. I want to launch it as soon as possible, but the
+> exact budget and deadline are not decided yet.
+
+Expected observations: - Clearly stated features should appear as
+confirmed requirements. - "As soon as possible" should be treated as an
+unclear timeline, not a confirmed launch date. - Budget and exact
+deadline should be identified as missing decisions. - Clarifying
+questions should ask the client to confirm the missing information.
+
+## 5. Feedback record
+
+No formal external-user feedback or structured participant survey has
+been provided in the project information available for this document. Do
+not invent participant names, ratings, quotes or feedback.
+
+Add feedback here only after a real person has tried the product: -
+Tester / role: - Date: - Task attempted: - What worked: - Issue or
+confusion: - Suggested improvement: - Change made (if any):
+
+## 6. Final deployment retest checklist
+
+Complete these checks on the live website before submission: 1. Open the
+live frontend and analyze the sample request. 2. Save the generated
+brief. 3. Refresh the page and confirm the saved brief is still present.
+4. Delete that brief. 5. Refresh again and confirm it remains deleted.
+6. Copy the brief and paste it into a text editor to verify clipboard
+behavior. 7. Record the date, browser and actual outcome for each check.
+
+Only change a Pending status to Verified after observing the successful
+result. If a test fails, record the failure and the fix rather than
+hiding it.

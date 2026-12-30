@@ -1,213 +1,153 @@
-# BriefReady — Technical Documentation
+# BriefReady --- Technical Documentation
 
-## 1. Project Overview
+## 1. Product overview
 
-BriefReady is a web-based project-scoping platform designed to convert vague client requests into structured and actionable project briefs.
+BriefReady is a web-based project-brief preparation tool. It helps
+freelancers, developers and small teams turn an unclear client request
+into a structured brief before work begins.
 
-It helps freelancers, software developers and small teams understand project expectations before starting development.
+The user enters one project request. The application organizes the text
+into: - Original request - Confirmed requirements - Unclear
+requirements - Missing client decisions - Clarifying questions -
+Suggested deliverables - Project risks - Acceptance criteria - Suggested
+milestones / progress information - A clarity score
 
-## 2. Technology Stack
+The result is editable. Users can copy the brief and save or delete
+saved briefs.
 
-| Technology | Purpose |
-|---|---|
-| React | Frontend user interface |
-| Vite | Frontend development and build tool |
-| JavaScript | Requirement analysis and milestone generation |
-| CSS | User interface styling |
-| Node.js | Backend runtime |
-| Express.js | REST API development |
-| MySQL | Persistent database storage |
-| mysql2 | MySQL database connectivity |
-| dotenv | Environment variable management |
-| Browser Local Storage | Retaining edited milestone information |
+## 2. Architecture
 
-## 3. Requirement Analysis Logic
-
-BriefReady currently uses a JavaScript-based rule-driven analysis approach.
-
-The `analyzeRequest()` function processes the client's original project request using keyword matching and predefined conditions.
-
-### Analysis stages
-
-**A. Confirmed Requirements**
-
-Identifies requirements explicitly mentioned by the client, such as:
-- Website requirement
-- Premium visual direction
-- Mobile-friendly experience
-- Product display
-- Contact functionality
-- Admin area
-
-**B. Unclear Requirements**
-
-Identifies details that require further clarification, such as:
-- Project deadline
-- Design expectations
-- Admin permissions
-- Pending project details
-- Unspecified feature scope
-
-**C. Missing Information**
-
-Identifies information not provided in the request, including:
-- Required website pages
-- Product information
-- Content and branding
-- Budget
-- Final deadline
-- Acceptance criteria
-- Admin functionality
-
-**D. Evidence Extraction**
-
-The `findEvidence()` function searches the original request for matching phrases. These phrases are included with identified requirements to make the analysis more transparent.
-
-**E. Clarity Score**
-
-The system calculates a clarity score using the following formula:
-
-```text
-Total = Confirmed + Unclear + Missing
-
-Clarity Score =
-((Confirmed + 0.4 × Unclear) / Total) × 100
+``` text
+User / Browser
+     |
+     v
+React + Vite frontend (deployed on Render)
+     |
+     | HTTPS requests (JSON)
+     v
+Node.js + Express REST API (deployed on Vercel)
+     |
+     | mysql2 connection over TLS
+     v
+TiDB Cloud database (MySQL-compatible)
 ```
 
-The score is rounded to the nearest whole number.
+### Main components
 
-**F. Project Risks**
+-   **Presentation layer:** React interface, styled with CSS; Vite
+    provides the development server and production build.
+-   **Analysis layer:** JavaScript requirement-parsing and
+    classification logic in the frontend. It organizes request text
+    using application rules and heuristics.
+-   **API layer:** Express routes expose health and saved-brief
+    operations.
+-   **Persistence layer:** TiDB Cloud stores saved briefs using its
+    MySQL-compatible interface.
 
-The system identifies potential risks such as:
-- Unrealistic deadline risk
-- Scope creep risk
-- Unclear administrative scope
-- Budget uncertainty
+## 3. Main technical decisions
 
-**G. Acceptance Criteria and Client Questions**
+1.  **React + Vite:** chosen to build a component-based interactive
+    interface and produce a static production build.
+2.  **Node.js + Express:** chosen for a lightweight JavaScript REST API.
+3.  **TiDB Cloud:** selected for hosted relational persistence with
+    MySQL compatibility.
+4.  **mysql2:** used by the backend to communicate with the database.
+5.  **Separate deployments:** the frontend is hosted on Render and the
+    API on Vercel; the frontend uses `VITE_API_URL` to identify the
+    deployed API.
+6.  **Rule-based analysis:** the MVP does not call an external
+    generative-AI service. It uses JavaScript rules/heuristics to
+    classify information. This keeps the prototype simple, explainable
+    and demonstrable, but it can misclassify complex or ambiguous
+    natural-language requests.
 
-Predefined acceptance criteria and clarification questions help the user establish expectations with the client before development begins.
+## 4. Technologies, libraries and external services
 
-## 4. Milestone Planning
+  Technology / service                      Purpose
+  ----------------------------------------- ----------------------------------------------
+  React                                     Frontend UI
+  Vite                                      Frontend development and build tooling
+  JavaScript                                UI behavior and rule-based request analysis
+  CSS                                       Styling and responsive presentation
+  Node.js                                   Backend runtime
+  Express                                   REST API
+  mysql2                                    MySQL-compatible database driver
+  TiDB Cloud Starter                        Hosted database
+  Render                                    Frontend deployment and hosting
+  Vercel                                    Backend/API deployment and hosting
+  Git and GitHub                            Version control and public source repository
+  lucide-react (where imported in the UI)   Interface icons
+  dotenv                                    Local environment-variable loading
+  cors                                      Cross-origin API access
+  VS Code                                   Development environment
+  Chrome / Microsoft Edge                   Browser testing
 
-The `generateMilestones()` function generates five suggested project stages:
+### APIs and endpoints
 
-1. Requirement Gathering
-2. Planning and Design
-3. Development
-4. Testing and Review
-5. Final Delivery
+The deployed API base URL is configured in the frontend through
+`VITE_API_URL`.
 
-Each milestone includes a title, description, estimated duration, tasks and status.
+  -----------------------------------------------------------------------
+  Method                  Endpoint                Purpose
+  ----------------------- ----------------------- -----------------------
+  GET                     `/api/health`           Checks API availability
+                                                  and database
+                                                  connectivity
 
-Users can edit milestone information and track completion progress.
+  GET                     `/api/briefs`           Retrieves saved briefs
 
-Edited milestone information is stored in browser Local Storage.
+  POST                    `/api/briefs`           Saves a brief
 
-These durations are initial planning suggestions, not confirmed client deadlines.
+  DELETE                  `/api/briefs/:id`       Deletes a saved brief
+                                                  by its identifier
+  -----------------------------------------------------------------------
 
-## 5. Backend API Documentation
+The health endpoint returns a success response when the backend can
+execute a database connectivity query. The exact request/response fields
+for brief operations are defined in the source code under
+`backend/routes` and related controller files.
 
-The backend uses Express.js to provide REST API endpoints for project brief management.
+### AI models, datasets and templates
 
-Base URL (local development):
+-   **External AI model:** None used in the current MVP.
+-   **Training dataset:** None used.
+-   **External AI API:** None used.
+-   **Analysis method:** custom JavaScript rules and heuristics; output
+    should be reviewed by the user and is not a substitute for client
+    confirmation.
+-   **UI template:** custom project interface; no external website
+    template is claimed.
 
-`http://localhost:5000/api`
+## 5. Data and configuration
 
-### API Endpoints
+The backend reads database connection settings from environment
+variables: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and
+`DB_PORT`.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Checks backend availability |
-| POST | `/briefs` | Saves a project brief |
-| GET | `/briefs` | Retrieves saved briefs |
-| DELETE | `/briefs/:id` | Deletes a saved brief |
+The frontend reads the API base URL from `VITE_API_URL`.
 
-### POST /api/briefs
+Secrets are not included in the public repository. Local credentials
+belong in a local `.env` file, which must remain excluded by
+`.gitignore`. Production credentials are configured through the hosting
+provider's environment-variable settings.
 
-Accepts project brief information, including:
-- Title
-- Original request
-- Confirmed requirements
-- Unclear requirements
-- Missing information
-- Client questions
-- Deliverables
-- Clarity score
-- Project risks
-- Acceptance criteria
+## 6. Limitations
 
-The backend validates that the original project request is provided before saving the brief.
+-   Rule-based text analysis may not understand every phrasing or
+    domain-specific requirement.
+-   The tool cannot know a client's unstated budget, deadline or
+    preferences; it highlights such information for confirmation.
+-   Suggested deliverables, risks and acceptance criteria should be
+    reviewed by the project owner and client.
+-   The MVP does not currently integrate with external
+    project-management, email or payment platforms.
+-   Availability depends on the deployed frontend, API and database
+    services.
 
-### GET /api/briefs
+## 7. Future improvements
 
-Retrieves saved project briefs from the MySQL database, ordered by creation date.
-
-### DELETE /api/briefs/:id
-
-Deletes a saved brief using its database ID.
-
-The API returns a not-found response if the requested brief does not exist.
-
-## 6. Database Design
-
-BriefReady uses MySQL with a `briefs` table.
-
-The table stores:
-
-- `id` — Unique brief identifier.
-- `title` — Project brief title.
-- `original_request` — Original client request.
-- `confirmed` — Confirmed requirements in JSON format.
-- `unclear` — Unclear requirements in JSON format.
-- `missing` — Missing information in JSON format.
-- `questions` — Client clarification questions.
-- `deliverables` — Project deliverables.
-- `clarity_score` — Calculated clarity score.
-- `project_risks` — Identified project risks.
-- `acceptance_criteria` — Project approval criteria.
-- `created_at` — Brief creation timestamp.
-
-The database structure is provided in `database.sql`.
-
-## 7. AI Models, Datasets and External Services
-
-**AI Models:** No external AI model or machine-learning model is currently integrated. Requirement analysis is performed using predefined JavaScript rules and keyword matching.
-
-**Datasets:** No external training or testing dataset is used. The current analysis relies on predefined rules and sample project requests.
-
-**External APIs:** No third-party AI or external data API is currently required for the core analysis workflow.
-
-**External Services:** No external service is required for local execution of the core application.
-
-## 8. Security and Configuration
-
-- Database credentials are maintained in environment variables.
-- The `.env` file is excluded from GitHub using `.gitignore`.
-- Database queries use parameterized execution through `mysql2`.
-- Backend configuration is managed using `dotenv`.
-
-## 9. Current Limitations
-
-- Requirement analysis uses predefined keyword rules rather than contextual AI understanding.
-- Some requirements may need manual verification.
-- Suggested milestones are generated from predefined project stages.
-- Milestone edits are stored in browser Local Storage rather than the MySQL database.
-- Advanced authentication and role-based access control are not part of the currently documented core workflow.
-
-## 10. Future Enhancements
-
-Potential improvements include:
-
-- AI-powered natural-language requirement analysis.
-- Automatic project effort and budget estimation.
-- Client approval and sign-off workflows.
-- Brief version history.
-- Advanced project scheduling.
-- More flexible and customizable milestone generation.
-
-## 11. Conclusion
-
-BriefReady provides a structured approach to project scoping by helping users identify requirements, clarify uncertainties, understand risks and plan project milestones.
-
-Its modular architecture provides a foundation for future enhancements while keeping the current workflow transparent and practical.
+Potential future work includes optional AI-assisted analysis with
+explicit user review, stronger validation for different project types,
+export to PDF/DOCX, authentication and user-specific workspaces, and
+integrations with project-management tools. These are future
+possibilities, not claims about the current MVP.
